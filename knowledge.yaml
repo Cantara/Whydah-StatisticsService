@@ -34,6 +34,164 @@ units:
     type: component
     description: Time-series data storage for authentication and session event records.
 
+  # The procedural plane (RFC-0028): repo-specific Claude Code skills declared as
+  # governed procedures, following the pattern used in kcp-memory/kcp-hooks.
+  - id: security-filter-dead-code-skill
+    path: .claude/skills/whydah-statisticsservice-security-filter-dead-code/SKILL.md
+    kind: skill
+    intent: "Why does SecurityFilter.doFilter never enforce STS token auth, and why is it not even wired into the servlet pipeline?"
+    scope: project
+    audience: [agent]
+    triggers: [security, auth, SecurityFilter, authentication, unauthenticated, doFilter]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Grep, Edit]
+      paths: [src/main/java/net/whydah/statistics/security/]
+
+  - id: flyway-version-pin-skill
+    path: .claude/skills/whydah-statisticsservice-flyway-version-pin/SKILL.md
+    kind: skill
+    intent: "Why is flyway.version pinned to 9.22.3, and what breaks if it's bumped without checking valuereporter's bundled Flyway first?"
+    scope: project
+    audience: [agent]
+    triggers: [flyway, migration, renovate, version bump, CoreErrorCode]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [pom.xml, renovate.json]
+
+  - id: kcp-signing-workflow-skill
+    path: .claude/skills/whydah-statisticsservice-kcp-signing-workflow/SKILL.md
+    kind: skill
+    intent: "How does knowledge.yaml get re-signed via Cantara's shared sign-kcp.yml workflow, and where does it drift from pom.xml/llms.txt?"
+    scope: project
+    audience: [agent]
+    triggers: [knowledge.yaml, sign, signature, kcp, llms.txt]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [knowledge.yaml, knowledge.yaml.sig, llms.txt]
+
+  - id: constretto-embedded-db-selection-skill
+    path: .claude/skills/whydah-statisticsservice-constretto-and-embedded-db-selection/SKILL.md
+    kind: skill
+    intent: "How does Constretto config loading and jdbc.useEmbedded/jdbc.setupNewDb decide between embedded HSQLDB and an external MariaDB/MySQL?"
+    scope: project
+    audience: [agent]
+    triggers: [constretto, config override, embedded database, HSQLDB, MariaDB, setupNewDb]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [src/main/resources/application.properties, application_override.properties]
+
+  - id: dual-config-loading-paths-skill
+    path: .claude/skills/whydah-statisticsservice-dual-config-loading-paths/SKILL.md
+    kind: skill
+    intent: "Why does this service have two independent config resolvers (Spring property-placeholder vs. static Constretto), and which one feeds which beans?"
+    scope: project
+    audience: [agent]
+    triggers: [config, property-placeholder, "@Value", Configuration class, PropertiesHelper]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [src/main/resources/applicationContext.xml]
+
+  - id: migration-dialect-selection-skill
+    path: .claude/skills/whydah-statisticsservice-migration-dialect-selection/SKILL.md
+    kind: skill
+    intent: "Which of the three coexisting SQL dialects (MSSQL, HSQLDB, MariaDB/MySQL) actually runs, and how do jdbc.useEmbedded/jdbc.driverClassName decide?"
+    scope: project
+    audience: [agent]
+    triggers: [migration, SQL dialect, db/migration, jdbc.driverClassName, jdbc.useEmbedded]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [src/main/resources/db/migration/]
+
+  - id: multi-release-jar-shade-workaround-skill
+    path: .claude/skills/whydah-statisticsservice-multi-release-jar-shade-workaround/SKILL.md
+    kind: skill
+    intent: "What does the antrun copy-java21-classes step and the shade-plugin Multi-Release config in pom.xml actually do, and is the antrun step dead code?"
+    scope: project
+    audience: [agent]
+    triggers: [shade, antrun, multi-release jar, java21, pom.xml build plugins]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [pom.xml]
+
+  - id: ec2-deploy-scripts-skill
+    path: .claude/skills/whydah-statisticsservice-ec2-deploy-scripts/SKILL.md
+    kind: skill
+    intent: "How do the legacy EC2 deploy scripts (create-service.sh, start-service.sh, update-service.sh) behave, and what's wrong with create-service.sh?"
+    scope: project
+    audience: [agent]
+    triggers: [deploy, EC2, create-service, start-service, update-service]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Bash]
+      paths: [scripts/]
+
+  - id: manual-db-provisioning-scripts-skill
+    path: .claude/skills/whydah-statisticsservice-manual-db-provisioning-scripts/SKILL.md
+    kind: skill
+    intent: "Which db/*.sql files are hand-run DBA provisioning scripts outside Flyway's lifecycle, and which backend do they no longer target?"
+    scope: project
+    audience: [agent]
+    triggers: [db provisioning, manual sql, create_database, create_tables, monetdb]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Bash]
+      paths: [src/main/resources/db/]
+
+  - id: appassembler-windows-service-skill
+    path: .claude/skills/whydah-statisticsservice-appassembler-windows-service/SKILL.md
+    kind: skill
+    intent: "What does the appassembler/assembly Windows-service packaging path build, and why do the real EC2 deploy scripts never use it?"
+    scope: project
+    audience: [agent]
+    triggers: [appassembler, windows service, JSW, assembly.xml, config_override]
+    load_eligible: true
+    action_scope:
+      tools: [Read]
+      paths: [pom.xml, src/main/assembly/, config_override/]
+
+  - id: jetty-bootstrap-and-health-handler-skill
+    path: .claude/skills/whydah-statisticsservice-jetty-bootstrap-and-health-handler/SKILL.md
+    kind: skill
+    intent: "How does Main.start() wire Jetty manually, and why does HealthHandler write straight to the Jetty response buffer instead of the servlet response path?"
+    scope: project
+    audience: [agent]
+    triggers: [Jetty, Main.java, HealthHandler, health endpoint, CONTEXT_PATH]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Edit]
+      paths: [src/main/java/net/whydah/statistics/Main.java]
+
+  - id: test-suite-quirks-skill
+    path: .claude/skills/whydah-statisticsservice-test-suite-quirks/SKILL.md
+    kind: skill
+    intent: "Why does mvn test never run ApplicationStartupTest, why do tests run as JUnit4 via junit-vintage-engine, and why does DBDriverTest pass without a real DB connection?"
+    scope: project
+    audience: [agent]
+    triggers: [test, JUnit, ApplicationStartupTest, DBDriverTest, junit-vintage-engine]
+    load_eligible: true
+    action_scope:
+      tools: [Read, Bash]
+      paths: [src/test/]
+
+  - id: valuereporter-delegation-skill
+    path: .claude/skills/whydah-statisticsservice-valuereporter-delegation/SKILL.md
+    kind: skill
+    intent: "Why do nearly all REST endpoints and business logic live in the external valuereporter jar rather than this repo's own source?"
+    scope: project
+    audience: [agent]
+    triggers: [valuereporter, REST endpoint, web.xml, Jersey package scan]
+    load_eligible: true
+    action_scope:
+      tools: [Read]
+      paths: [src/main/resources/webapp/WEB-INF/web.xml]
+
 # Serving Endpoint Binding (KCP SPEC v0.26 §3.12): authoritative manifest URL
 # and authorized MCP representative. Ignored by pre-0.26 verifiers.
 serving:
